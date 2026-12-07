@@ -1,10 +1,27 @@
 {
   "name": "enlaces-rotos",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Busca enlaces rotos en archivos Markdown y HTML. Sin dependencias.",
-  "bin": { "enlaces-rotos": "bin/enlaces-rotos.js" },
-  "scripts": { "test": "node --test" },
-  "engines": { "node": ">=18" },
+  "bin": {
+    "enlaces-rotos": "bin/enlaces-rotos.js"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
   "license": "MIT",
-  "keywords": ["links", "markdown", "html", "checker", "cli"]
+  "keywords": [
+    "links",
+    "markdown",
+    "html",
+    "checker",
+    "cli",
+    "github-action"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/M4k0y/enlaces-rotos.git"
+  }
 }

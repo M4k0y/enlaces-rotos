@@ -19,9 +19,20 @@ test('checkAll distingue ok, 404 y servidor caído', async () => {
   const srv = http.createServer((req, res) => { res.statusCode = req.url === '/ok' ? 200 : 404; res.end('x'); });
   await new Promise((r) => srv.listen(0, '127.0.0.1', r));
   const base = 'http://127.0.0.1:' + srv.address().port;
-  const res = await checkAll([base + '/ok', base + '/falta', 'http://127.0.0.1:1/nada'], { timeout: 3000 });
+  // Puerto libre de verdad (el 1 y el 9 los bloquea fetch como «bad port»).
+  const tmp = http.createServer(); await new Promise((r) => tmp.listen(0, '127.0.0.1', r));
+  const libre = tmp.address().port; await new Promise((r) => tmp.close(r));
+  const res = await checkAll([base + '/ok', base + '/falta', 'http://127.0.0.1:' + libre + '/nada'], { timeout: 3000 });
   srv.close();
   assert.strictEqual(res[0].ok, true);
   assert.strictEqual(res[1].ok, false); assert.strictEqual(res[1].status, 404);
-  assert.strictEqual(res[2].ok, false); assert.ok(res[2].error);
+  assert.strictEqual(res[2].ok, false); assert.strictEqual(res[2].error, 'conexión rechazada');
+});
+
+test('describe traduce el motivo real de fetch y conserva el resto', async () => {
+  const { describe } = require('../src/check');
+  assert.strictEqual(describe({ message: 'fetch failed', cause: { code: 'ENOTFOUND' } }), 'el dominio no existe');
+  assert.strictEqual(describe({ message: 'fetch failed', cause: { code: 'EOTRO' } }), 'EOTRO');
+  assert.strictEqual(describe({ message: 'fetch failed', cause: new Error('bad port') }), 'bad port');
+  assert.strictEqual(describe(new Error('x')), 'x');
 });

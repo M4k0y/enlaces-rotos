@@ -1,0 +1,24 @@
+name: 'Enlaces rotos (Markdown y HTML)'
+description: 'Busca enlaces http(s) rotos en archivos Markdown y HTML y hace fallar el job si encuentra alguno.'
+author: 'M4k0y'
+branding:
+  icon: 'link'
+  color: 'red'
+inputs:
+  ruta:
+    description: 'Archivo o carpeta que revisar.'
+    required: false
+    default: '.'
+  ignorar:
+    description: 'Dominios que no se comprueban, separados por comas (incluye sus subdominios). Ej.: linkedin.com, twitter.com'
+    required: false
+    default: ''
+runs:
+  using: 'composite'
+  steps:
+    - name: Comprobar enlaces
+      shell: bash
+      env:
+        ENLACES_RUTA: ${{ inputs.ruta }}
+        ENLACES_IGNORAR: ${{ inputs.ignorar }}
+      run: node "$GITHUB_ACTION_PATH/bin/enlaces-rotos.js" "$ENLACES_RUTA" "--ignorar=$ENLACES_IGNORAR"

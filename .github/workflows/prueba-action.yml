@@ -1,0 +1,21 @@
+name: Prueba del Action
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  prueba:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --test
+      - name: Carpeta sin enlaces rotos (debe pasar)
+        uses: ./
+        with:
+          ruta: test/fixtures/bien
+      - name: Carpeta con un enlace roto (debe fallar)
+        id: mal
+        continue-on-error: true
+        uses: ./
+        with:
+          ruta: test/fixtures/mal
+          ignorar: ignorame.invalid
+      - name: Comprobar que el paso anterior falló
+        run: test "${{ steps.mal.outcome }}" = "failure"
