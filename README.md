@@ -30,7 +30,7 @@ jobs:
   enlaces:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: M4k0y/enlaces-rotos@v1
         with:
           ruta: docs              # opcional, por defecto "."
